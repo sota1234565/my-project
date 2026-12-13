@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英語発音辞書</title>
+<meta name="description" content="英単語・フレーズの意味と、ネイティブ話者の録音による発音を調べる辞書。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Noto+Sans:wght@400;600&family=Noto+Sans+JP:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#15171b,#ecebe7);--mute:light-dark(#5d6067,#a4a6ab);--red:light-dark(#d62f1f,#ff5a46);--zone:light-dark(#f3f2ef,#1c1d21);--line:light-dark(#dedcd6,#2e3036);--band:light-dark(#d62f1f,#2a1512)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;overflow-x:clip}
+.ipa,.en{font-family:"Noto Sans","Noto Sans JP",system-ui,sans-serif}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin-inline:auto}
+header{background:var(--band);color:#fff;padding-block:18px 26px}
+header h1{font-size:15px;font-weight:600;margin:0 0 12px;opacity:.92}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#q{flex:1 1 260px;font:500 clamp(20px,3.4vw,26px)/1.2 "Literata","Noto Sans JP",serif;padding:12px 16px;border:0;border-radius:10px;background:#fff;color:#15171b;min-height:54px}
+#q:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ffb9ae;outline-offset:2px}
+#go{min-height:54px;padding:0 24px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font:700 17px "Noto Sans JP",sans-serif;cursor:pointer}
+#go:hover{background:rgba(255,255,255,.14)}
+#go:disabled{opacity:.6}
+.hint{font-size:13px;margin:10px 0 0;opacity:.88}
+main{padding-block:clamp(22px,4vw,44px)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.status{font-size:15px;color:var(--mute);margin:0 0 12px;min-height:1.6em}
+.status.err{color:var(--red)}
+.sample{font-size:13px;color:var(--mute);margin:0 0 6px}
+.hw{font:600 clamp(36px,7vw,60px)/1.05 "Literata","Noto Sans JP",serif;margin:0;overflow-wrap:anywhere}
+.fix{font-size:14px;color:var(--mute);margin:6px 0 0}
+.syl{font-size:18px;color:var(--mute);margin:8px 0 0;font-family:"Noto Sans",sans-serif}
+.syl b{color:var(--red);font-weight:600}
+.acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:22px 0 12px;font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.play{display:flex;align-items:center;gap:16px;width:100%;padding:16px 18px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;text-align:left;font:inherit;min-height:80px}
+.play:hover{filter:brightness(1.06)}
+.play.on{box-shadow:0 0 0 3px var(--ink) inset}
+.play svg{flex:none;width:44px;height:44px}
+.play b{display:block;font-size:19px;line-height:1.3}
+.play small{display:block;font-size:13px;opacity:.92}
+.ipas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.ipabox{padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--zone)}
+.ipabox .k{display:block;font-size:13px;color:var(--mute)}
+.ipabox .ipa{display:block;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.recs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rec{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.rec:hover,.rec.on{border-color:var(--red);color:var(--red)}
+.rec svg{width:24px;height:24px;flex:none}
+.credit{font-size:13px;color:var(--mute);margin:10px 0 0}
+.credit a{color:inherit}
+.pnote{font-size:14px;color:var(--mute);margin:12px 0 0}
+h2{font:600 20px/1.3 "Noto Sans JP",sans-serif;margin:34px 0 12px;padding-top:14px;border-top:2px solid var(--ink)}
+.pos{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--red);border-radius:5px;padding:1px 8px;margin:18px 0 8px}
+.posipa{font-size:15px;color:var(--mute);margin-left:8px}
+ol.senses{margin:0;padding-left:1.6em}
+ol.senses li{margin:0 0 16px}
+.ja{font-size:18px;font-weight:700}
+.def{font-size:15px;color:var(--mute);margin:2px 0 6px}
+.ex{display:flex;gap:10px;align-items:flex-start;background:var(--zone);border-radius:10px;padding:10px 12px}
+.ex .t{flex:1}
+.ex .en{font-size:16px;margin:0}
+.ex .tr{font-size:14px;color:var(--mute);margin:2px 0 0}
+.mini{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.mini:hover,.mini.on{border-color:var(--red);color:var(--red)}
+.mini svg{width:20px;height:20px}
+ul.tips{margin:0;padding-left:1.2em}
+ul.tips li{margin:0 0 8px}
+.rel{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:baseline;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.chip:hover{border-color:var(--red)}
+.chip small{font-size:13px;color:var(--mute)}
+aside h3{font-size:15px;margin:0 0 10px;font-weight:700}
+aside .rel{gap:6px}
+.clr{margin-top:8px;background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}
+.empty{font-size:14px;color:var(--mute);margin:0}
+.loading #res > :not(#st){opacity:.35}
+@media (prefers-reduced-motion:no-preference){.rec,.chip,.mini{transition:border-color .15s,color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>英語発音辞書</h1>
+    <form id="f" autocomplete="off">
+      <input id="q" type="search" lang="en" placeholder="英単語・フレーズを入力" aria-label="調べたい英単語やフレーズ" spellcheck="false" autocapitalize="off" enterkeyhint="search">
+      <button id="go" type="submit">調べる</button>
+    </form>
+    <p class="hint">ネイティブ話者の録音がある語は、その録音で発音します。日本語を入れると英語に直して表示します。</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section id="res" aria-live="polite">
+      <p id="st" class="status"></p>
+      <p id="smp" class="sample">表示例（入力すると置き換わります）</p>
+      <h2 id="hw" class="hw" lang="en" style="border:0;padding:0;margin:0"></h2>
+      <p id="fix" class="fix" hidden></p>
+      <p id="syl" class="syl"></p>
+      <div class="acc">
+        <div class="seg" role="group" aria-label="発音の種類">
+          <button type="button" data-acc="us">アメリカ英語</button>
+          <button type="button" data-acc="uk">イギリス英語</button>
+        </div>
+        <div class="seg" role="group" aria-label="再生速度">
+          <button type="button" data-r="0.7">ゆっくり</button>
+          <button type="button" data-r="1">ふつう</button>
+        </div>
+      </div>
+      <button id="main" type="button" class="play"></button>
+      <div id="recs" class="recs"></div>
+      <div id="ipas" class="ipas"></div>
+      <p id="credit" class="credit" hidden></p>
+      <p id="pnote" class="pnote" hidden></p>
+      <div id="out"></div>
+    </section>
+    <aside>
+      <h3>最近調べた語</h3>
+      <div id="hist" class="rel"></div>
+      <button id="clr" class="clr" type="button" hidden>履歴を消す</button>
+    </aside>
+  </div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const ACC_JA={us:'アメリカ英語',uk:'イギリス英語',au:'オーストラリア英語',ca:'カナダ英語',nz:'ニュージーランド英語',ie:'アイルランド英語',other:'英語'};
+
+// 表示例（実際の検索結果ではなく、画面の見本）
+const SAMPLE={query:'pronunciation',headword:'pronunciation',tts:false,ipa:'',english:[],recordings:[],sample:true,entry:{headword:'pronunciation',corrected_from:'',stress:'pro·nun·ci·A·tion',ipa_us:'/prəˌnʌnsiˈeɪʃən/',ipa_uk:'/prəˌnʌnsiˈeɪʃn/',pron_note:'動詞 pronounce /prəˈnaʊns/ は「ナウ」ですが、名詞 pronunciation は「ナン」/nʌn/ になります。綴りも pronounciation ではありません。',senses:[{pos:'名詞',ipa_us:'',ja:'発音、発音の仕方',en:'the way in which a word is pronounced',example:'Her pronunciation of French words is excellent.',example_ja:'彼女のフランス語の単語の発音は素晴らしい。'}],tips:['強勢は後ろから2番目の a /ˈeɪ/ に置き、「プロナンシ<b>エ</b>イション」のように強く長く。','最初の pro は弱く /prə/。「プロ」とはっきり言わない。'],related:[{en:'pronounce',ja:'発音する'},{en:'accent',ja:'なまり、アクセント'}]}};
+
+const LS='eigo-history-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return []}};
+const save=h=>{try{localStorage.setItem(LS,JSON.stringify(h.slice(0,30)))}catch(e){}};
+let cur=null,busy=false,acc='us',rate=1,audio=null,playingBtn=null;
+try{acc=localStorage.getItem('eigo-acc')==='uk'?'uk':'us';rate=parseFloat(localStorage.getItem('eigo-rate'))||1}catch(e){}
+
+/* ---------- 再生 ---------- */
+function mark(btn){if(playingBtn)playingBtn.classList.remove('on');playingBtn=btn||null;if(btn)btn.classList.add('on')}
+function stopAll(){if(audio){audio.pause();audio=null}if(window.speechSynthesis)speechSynthesis.cancel();mark(null)}
+function playUrl(url,btn,isRecording){
+  stopAll();
+  const a=new Audio(url);
+  audio=a;
+  if(isRecording){a.playbackRate=rate;a.preservesPitch=true}
+  mark(btn);
+  a.onended=()=>{if(audio===a)mark(null)};
+  return a.play().catch(()=>{mark(null);throw new Error('play')});
+}
+const canPlay=r=>!r.type||new Audio().canPlayType(r.type)!=='';
+function recsFor(a){return (cur?.recordings||[]).filter(r=>r.accent===a&&canPlay(r))}
+function ttsUrl(text,a){return `/api/eigo-tts?text=${encodeURIComponent(text)}&accent=${a}&rate=${rate<1?0.8:1}`}
+function browserSay(text,a,btn){
+  if(!window.speechSynthesis){status('この端末では読み上げが使えません。',true);return}
+  stopAll();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=a==='uk'?'en-GB':'en-US';
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-')===u.lang);
+  const v=vs.find(v=>/natural|premium|enhanced|google/i.test(v.name))||vs[0];
+  if(v)u.voice=v;
+  u.rate=rate<1?0.75:1;
+  mark(btn);u.onend=u.onerror=()=>mark(null);
+  speechSynthesis.speak(u);
+}
+// 文を読む：合成音声（Google）→ 使えなければ端末の音声
+function speak(text,a,btn){
+  if(cur?.tts)playUrl(ttsUrl(text,a),btn,false).catch(()=>browserSay(text,a,btn));
+  else browserSay(text,a,btn);
+}
+function playMain(btn){
+  if(!cur)return;
+  const r=recsFor(acc)[0];
+  if(r)playUrl(r.url,btn,true).catch(()=>speak(spoken(),acc,btn));
+  else speak(spoken(),acc,btn);
+}
+const spoken=()=>cur.entry?.headword||cur.headword;
+
+/* ---------- 表示 ---------- */
+function status(t,err){const s=$('st');s.textContent=t||'';s.classList.toggle('err',!!err)}
+function stressHTML(s){return esc(s).replace(/(^|[·\s])([A-Z]+)(?=·|\s|$)/g,(m,a,w)=>`${a}<b>${w.toLowerCase()}</b>`)}
+const tipHTML=t=>esc(t).replace(/&lt;b&gt;(.*?)&lt;\/b&gt;/g,'<b>$1</b>');
+function renderMain(){
+  const d=cur;if(!d)return;
+  const r=recsFor(acc)[0];
+  const label=ACC_JA[acc];
+  let b,s;
+  if(r){b=`ネイティブの録音を再生`;s=`${label}・実際のネイティブ話者の声`}
+  else if(d.tts){b=`自然な音声で再生`;s=`${label}・この語の録音は見つからなかったため高品質の合成音声`}
+  else{b=`再生`;s=`${label}・録音が見つからず、端末の読み上げ音声で代用`}
+  $('main').innerHTML=`${SPK}<span><b>${b}</b><small>${esc(s)}</small></span>`;
+  // 録音の一覧（他の訛り・複数の話者）
+  const list=(d.recordings||[]).filter(canPlay);
+  $('recs').innerHTML=list.length>1||(list.length===1&&list[0].accent!==acc)?list.map((x,i)=>`<button type="button" class="rec" data-rec="${i}">${SPK}${esc(ACC_JA[x.accent]||'英語')}の録音${list.filter(y=>y.accent===x.accent).length>1?' '+(list.filter((y,j)=>y.accent===x.accent&&j<=i).length):''}</button>`).join(''):'';
+  const srcs=[...new Map(list.map(x=>[x.sourceUrl||x.source,x])).values()];
+  const cr=$('credit');
+  if(srcs.length){cr.hidden=false;cr.innerHTML='録音の出典：'+srcs.map(x=>x.sourceUrl?`<a href="${esc(x.sourceUrl)}" target="_blank" rel="noopener">${esc(x.source)}</a>`:esc(x.source)).join('、')+(srcs.some(x=>x.license)?`（${esc([...new Set(srcs.map(x=>x.license).filter(Boolean))].join('、'))}）`:'（CC BY-SA ほか）')}else cr.hidden=true;
+  for(const x of document.querySelectorAll('[data-acc]'))x.setAttribute('aria-pressed',String(x.dataset.acc===acc));
+  for(const x of document.querySelectorAll('[data-r]'))x.setAttribute('aria-pressed',String(parseFloat(x.dataset.r)===rate));
+}
+function render(d){
+  cur=d;stopAll();
+  const e=d.entry;
+  $('smp').hidden=!d.sample;
+  $('hw').textContent=e?.headword||d.headword;
+  const fx=$('fix');
+  if(e?.corrected_from){fx.hidden=false;fx.textContent=`「${e.corrected_from}」→ もしかして ${e.headword}`}else fx.hidden=true;
+  $('syl').innerHTML=e?.stress?`音節：<span lang="en">${stressHTML(e.stress)}</span>（赤が強く読む部分）`:'';
+  const us=e?.ipa_us||d.ipa||'',uk=e?.ipa_uk||'';
+  $('ipas').innerHTML=[['アメリカ英語の発音記号',us],['イギリス英語の発音記号',uk]].filter(x=>x[1]).map(([k,v])=>`<div class="ipabox"><span class="k">${k}</span><span class="ipa">${esc(v)}</span></div>`).join('');
+  const pn=$('pnote');
+  if(e?.pron_note){pn.hidden=false;pn.textContent=e.pron_note}else pn.hidden=true;
+  renderMain();
+  let h='';
+  if(e){
+    const groups=[];
+    for(const s of e.senses||[]){const g=groups.find(g=>g.pos===s.pos&&g.ipa===(s.ipa_us||''));if(g)g.list.push(s);else groups.push({pos:s.pos,ipa:s.ipa_us||'',list:[s]})}
+    if(groups.length)h+='<h2>意味</h2>'+groups.map(g=>`<div><span class="pos">${esc(g.pos)}</span>${g.ipa?`<span class="posipa ipa">${esc(g.ipa)}</span>`:''}<ol class="senses">${g.list.map(s=>`<li><div class="ja">${esc(s.ja)}</div>${s.en?`<div class="def en" lang="en">${esc(s.en)}</div>`:''}${s.example?`<div class="ex"><button type="button" class="mini" data-ex="${esc(s.example)}" aria-label="例文を再生">${SPK}</button><div class="t"><p class="en" lang="en">${esc(s.example)}</p>${s.example_ja?`<p class="tr">${esc(s.example_ja)}</p>`:''}</div></div>`:''}</li>`).join('')}</ol></div>`).join('');
+    if(e.tips?.length)h+=`<h2>発音のコツ</h2><ul class="tips">${e.tips.map(t=>`<li>${tipHTML(t)}</li>`).join('')}</ul>`;
+    if(e.related?.length)h+=`<h2>関連語・表現</h2><div class="rel">${e.related.map(r=>`<button type="button" class="chip" data-q="${esc(r.en)}"><span lang="en">${esc(r.en)}</span><small>${esc(r.ja)}</small></button>`).join('')}</div>`;
+  }else if(d.english?.length){
+    h+='<h2>意味（英語の定義）</h2>'+d.english.map(g=>`<div><span class="pos">${esc(g.pos)}</span><ol class="senses">${g.defs.map(x=>`<li><div class="def en" lang="en" style="color:var(--ink)">${esc(x.en)}</div>${x.example?`<div class="ex"><button type="button" class="mini" data-ex="${esc(x.example)}" aria-label="例文を再生">${SPK}</button><div class="t"><p class="en" lang="en">${esc(x.example)}</p></div></div>`:''}</li>`).join('')}</ol></div>`).join('');
+  }
+  $('out').innerHTML=h;
+}
+function renderHist(){
+  const h=load();
+  $('hist').innerHTML=h.length?h.map(x=>`<button type="button" class="chip" data-h="${esc(x.headword)}"><span lang="en">${esc(x.headword)}</span><small>${esc((x.entry?.senses?.[0]?.ja||'').split(/[、,]/)[0])}</small></button>`).join(''):'<p class="empty">調べた語がここに並びます。</p>';
+  $('clr').hidden=!h.length;
+}
+function pushHist(d){const h=load().filter(x=>x.headword.toLowerCase()!==d.headword.toLowerCase());h.unshift(d);save(h);renderHist()}
+
+const ERR={not_configured:'日本語の意味を出すには、サーバーに ANTHROPIC_API_KEY の設定が必要です（今は英語の定義だけ表示）。',busy:'日本語の意味を作るサーバーが混み合っています。少し待ってからもう一度どうぞ。',bad_key:'ANTHROPIC_API_KEY が正しくないようです。',refused:'この語の意味は作れませんでした。',api_error:'日本語の意味を作れませんでした。もう一度お試しください。',bad_output:'日本語の意味を作れませんでした。もう一度お試しください。',too_long:'日本語の意味を作れませんでした。もう一度お試しください。'};
+
+/* ---------- 検索 ---------- */
+async function lookup(q){
+  q=q.trim().replace(/\s+/g,' ').slice(0,100);
+  if(!q||busy)return;
+  const hit=load().find(x=>x.query===q||x.headword.toLowerCase()===q.toLowerCase());
+  if(hit&&hit.entry){status('');render(hit);pushHist(hit);return}
+  busy=true;document.body.classList.add('loading');$('go').disabled=true;
+  status(`「${q}」を調べています…`);
+  try{
+    const r=await fetch('/api/eigo?q='+encodeURIComponent(q));
+    if(!r.ok)throw new Error(String(r.status));
+    const d=await r.json();
+    if(!d.entry&&!d.recordings?.length&&!d.english?.length){status(ERR[d.entryError]||'見つかりませんでした。綴りを確かめてください。',true);return}
+    render(d);
+    status(d.entry?'':(ERR[d.entryError]||''),!d.entry);
+    if(d.entry||d.recordings?.length)pushHist(d);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    status('通信できませんでした。電波の良いところでもう一度どうぞ。',true);
+  }finally{busy=false;document.body.classList.remove('loading');$('go').disabled=false}
+}
+
+/* ---------- 操作 ---------- */
+$('f').addEventListener('submit',e=>{e.preventDefault();$('q').blur();lookup($('q').value)});
+$('main').addEventListener('click',e=>playMain(e.currentTarget));
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.id==='main')return;
+  if(b.dataset.acc){acc=b.dataset.acc;try{localStorage.setItem('eigo-acc',acc)}catch(x){}renderMain();playMain($('main'))}
+  else if(b.dataset.r){rate=parseFloat(b.dataset.r);try{localStorage.setItem('eigo-rate',rate)}catch(x){}renderMain()}
+  else if(b.dataset.rec){const r=(cur.recordings||[]).filter(canPlay)[+b.dataset.rec];if(r)playUrl(r.url,b,true).catch(()=>status('この録音を再生できませんでした。',true))}
+  else if(b.dataset.ex)speak(b.dataset.ex,acc,b);
+  else if(b.dataset.q){$('q').value=b.dataset.q;lookup(b.dataset.q)}
+  else if(b.dataset.h){const hit=load().find(x=>x.headword===b.dataset.h);if(hit){$('q').value=hit.headword;status('');render(hit);window.scrollTo({top:0,behavior:'smooth'})}}
+});
+$('clr').addEventListener('click',()=>{save([]);renderHist()});
+if(window.speechSynthesis)speechSynthesis.getVoices();
+
+render(SAMPLE);renderHist();
+}
+</script>
+</body>
+</html>

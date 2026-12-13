@@ -65,6 +65,10 @@ self.addEventListener('fetch', (e) => {
   // それ以外の外部リソースはそのまま通す
   if (url.origin !== self.location.origin) return;
 
+  // 英語発音辞書（/eigo/ とその API）は庭心とは別のページなので触らない。
+  // ここで扱うと、/eigo/ を開いたときに庭心のオフライン用トップ（'/'）が上書きされてしまう。
+  if (url.pathname.startsWith('/eigo') || url.pathname.startsWith('/api/eigo')) return;
+
   // ページ遷移：ネットワーク優先、オフライン時はキャッシュしたトップを返す
   if (req.mode === 'navigate') {
     e.respondWith(
